@@ -41,6 +41,22 @@ Your agent then calls sauron tools locally and Kali tools through the bridge —
 
 **This is the recommended setup.** The gate blocks engagement actions until authorization is recorded; the Kali tools provide the reach; sauron enforces that every finding carries evidence and no secrets leak at close.
 
+### Executor adapter notes (Kali + live backends)
+
+- **Direct adapter** needs `claude login` in the shell that runs `sauron run-dispatch` —
+  the dispatch loop spawns `claude -p` per item; an unauthenticated session
+  saves "Not logged in" as evidence (environmental failure, not a sauron failure).
+- **Kali is PEP 668**: system `pip install` refuses; use `pipx install sauron-vault`
+  (verified on Kali's Python 3.13).
+- **artexsafe adapter** talks to `127.0.0.1:8787` on the box. From your laptop,
+  forward it: `ssh -fN -L 8787:127.0.0.1:8787 user@kali-box`, then point the
+  adapter at `http://127.0.0.1:8787`. The admin password is read from
+  `<vault>/.sauron/artexsafe-password` (gitignored marker dir, never in the repo).
+- **Decepticon adapter** requires services up: run `decepticon start` once on the
+  box (a CLI exit keeps services running); verify with `decepticon status` /
+  `decepticon doctor`. The adapter speaks its MCP stdio surface
+  (`decepticon mcp serve`) — one session per dispatch.
+
 ## Variation 3 — Kali + an executor (the full model)
 
 Add any autonomous executor on top of Variation 2. Sauron deliberately does not fork or bundle any of them:
