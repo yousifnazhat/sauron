@@ -1,20 +1,20 @@
-# tradeforge
+# sauron
 
 **Your tradecraft should compound. Your agents should stay disciplined.**
 
-Keep your executor — ARTEX, Cairn, Strix, HexStrike, anything. Tradeforge is the memory and the discipline layer they don't have: a compounding technique vault, an in-code authorization gate, evidence-enforced findings, a research-ingestion pipeline, and a honeypot detector for your agents.
+Keep your executor — ARTEX, Cairn, Strix, HexStrike, anything. Sauron is the memory and the discipline layer they don't have: a compounding technique vault, an in-code authorization gate, evidence-enforced findings, a research-ingestion pipeline, and a honeypot detector for your agents.
 
 ## Why
 
-Every agentic pentest framework dies with the project it ran. Your executor's findings live in a database; your technique knowledge lives nowhere. The two field-documented gaps in the entire agentic-pentest space are (a) no cross-engagement compounding memory and (b) no in-code authorization enforcement — the 2026 field survey calls in-code scope checking "largely open ground," and Elastic Security Labs' source review of five frameworks found *"none of the five frameworks enforces authorization in code by default."* tradeforge ships exactly those two layers, executor-agnostic, over MCP.
+Every agentic pentest framework dies with the project it ran. Your executor's findings live in a database; your technique knowledge lives nowhere. The two field-documented gaps in the entire agentic-pentest space are (a) no cross-engagement compounding memory and (b) no in-code authorization enforcement — the 2026 field survey calls in-code scope checking "largely open ground," and Elastic Security Labs' source review of five frameworks found *"none of the five frameworks enforces authorization in code by default."* sauron ships exactly those two layers, executor-agnostic, over MCP.
 
 ## Quickstart
 
 ```bash
-pipx install tradeforge
-tradeforge init ~/vault --demo        # scaffold + two live-fetched seed entries
+pipx install sauron
+sauron init ~/vault --demo        # scaffold + two live-fetched seed entries
 cd ~/vault
-claude mcp add tradeforge -- tradeforge mcp serve
+claude mcp add sauron -- sauron mcp serve
 ```
 
 Then in Claude Code (or Codex, or any MCP client):
@@ -31,11 +31,11 @@ Then in Claude Code (or Codex, or any MCP client):
 
 ## Setups
 
-Tradeforge makes **zero LLM calls** (your agent client owns the model — any provider) and bundles **no executors** (bring whatever you run, or start with nothing):
+Sauron makes **zero LLM calls** (your agent client owns the model — any provider) and bundles **no executors** (bring whatever you run, or start with nothing):
 
 - **Laptop only** — works day one: vault, gate, discipline, passive OSINT.
 - **Kali attack box — recommended** — all target-facing traffic from a dedicated box, tools co-located. See `SETUP.md`.
-- **Kali + executor add-ons** — Decepticon, Strix, HexStrike, ARTEX pointers; tradeforge wraps them. See `SETUP.md`.
+- **Kali + executor add-ons** — Decepticon, Strix, HexStrike, ARTEX pointers; sauron wraps them. See `SETUP.md`.
 
 ## The fleet loop (v0.2)
 
@@ -47,7 +47,7 @@ gate record (4 fields) → start-engagement --surface <s>
   → close: dedup + cross-executor delta report + redaction lint
 ```
 
-The lethality delta: ARTEX and Cairn replan from state × model-baseline knowledge; tradeforge replans from state × **your compounded corpus**. Executors never receive open-ended goals — each gets one bounded, method-note-derived item.
+The lethality delta: ARTEX and Cairn replan from state × model-baseline knowledge; sauron replans from state × **your compounded corpus**. Executors never receive open-ended goals — each gets one bounded, method-note-derived item.
 
 ## What it enforces
 

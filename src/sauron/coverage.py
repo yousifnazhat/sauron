@@ -2,7 +2,7 @@
 surface is untested.
 
 v0.2 lethality core: ARTEX/Cairn stop when their planner is satisfied;
-tradeforge refuses to close until every declared item is finding-or-evidence.
+sauron refuses to close until every declared item is finding-or-evidence.
 
 State lives in `.engagement/coverage.json`:
     {"items": [{"id": "...", "surface": "...", "stage": "...", "method_ref": "...",

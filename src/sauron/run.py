@@ -1,9 +1,9 @@
-"""The tradeforge fleet dispatch loop — orchestration as code.
+"""The sauron fleet dispatch loop — orchestration as code.
 
 plan → dispatch to available executors → coverage gate → return-to-untested
      → union findings → delta report at close
 
-The swarm is the executor fleet; tradeforge is the brain. Executors never
+The swarm is the executor fleet; sauron is the brain. Executors never
 receive open-ended goals: each gets one corpus-derived item.
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ def build_fleet(vault: Path) -> list:
     if decepticon.available():
         fleet.append(decepticon)
     from .executors.artexsafe_adapter import ArtexsafeAdapter
-    artex = ArtexsafeAdapter(vault, password_file=str(vault / ".tradeforge/artexsafe-password"))
+    artex = ArtexsafeAdapter(vault, password_file=str(vault / ".sauron/artexsafe-password"))
     if artex.available():
         fleet.append(artex)
     return fleet
@@ -43,7 +43,7 @@ def start_engagement(vault: Path, surface: str, stage: str = "recon") -> dict:
     if not g.get("complete"):
         raise SystemExit(
             "error: authorization gate incomplete — "
-            "tradeforge gate record --target ... --scope ... --basis ... --type ..."
+            "sauron gate record --target ... --scope ... --basis ... --type ..."
         )
     state_tokens = S.all_state_tokens(vault)
     plan_result = P.engagement_plan(vault, surface=surface, stage=stage, state_delta=state_tokens)
@@ -54,7 +54,7 @@ def start_engagement(vault: Path, surface: str, stage: str = "recon") -> dict:
         "plan": plan_result,
         "coverage": coverage.status(vault),
         "started": True,
-        "next": "tradeforge run dispatch",
+        "next": "sauron run dispatch",
     }
 
 
@@ -156,9 +156,9 @@ def dispatch_round(vault: Path, executor_names: list[str] | None = None) -> dict
 
     results["coverage"] = coverage.status(vault)
     results["next"] = (
-        "coverage complete — tradeforge close"
+        "coverage complete — sauron close"
         if results["coverage"]["complete"]
-        else "untested items remain — tradeforge run dispatch again (return-to-untested)"
+        else "untested items remain — sauron run dispatch again (return-to-untested)"
     )
     if results["deception_flags"]:
         results["ALERT"] = "deception flagged: review before proceeding — " + json.dumps(results["deception_flags"])
@@ -169,7 +169,7 @@ def close_with_delta(vault: Path) -> dict:
     """Close the engagement — REFUSES while coverage is incomplete.
 
     The lethality gate: ARTEX/Cairn close when their planner is satisfied;
-    tradeforge refuses to close until every declared item is finding-or-evidence.
+    sauron refuses to close until every declared item is finding-or-evidence.
     """
     cov = coverage.status(vault)
     if cov["total"] > 0 and not cov["complete"]:
@@ -177,7 +177,7 @@ def close_with_delta(vault: Path) -> dict:
             f"error: coverage gate refuses to close — {cov['summary']}. "
             f"Untested items: {', '.join(cov['untested'][:8])}"
             + (f" (+{len(cov['untested'])-8} more)" if len(cov["untested"]) > 8 else "")
-            + ". Re-run: tradeforge run-dispatch (return-to-untested)."
+            + ". Re-run: sauron run-dispatch (return-to-untested)."
         )
     result = lint.close_engagement(vault)
     by_executor = cov.get("by_executor", {})

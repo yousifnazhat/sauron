@@ -1,4 +1,4 @@
-"""tradeforge CLI — one command surface over vault/gate/ingest/lint/deception."""
+"""sauron CLI — one command surface over vault/gate/ingest/lint/deception."""
 from __future__ import annotations
 
 import json
@@ -141,7 +141,7 @@ def log_finding(
     # gate enforcement: refuse to log findings without authorization
     g = gate.status(v)
     if not g["complete"]:
-        console.print("[red]gate incomplete[/red]: record target/scope/basis/type first (tradeforge gate record …)")
+        console.print("[red]gate incomplete[/red]: record target/scope/basis/type first (sauron gate record …)")
         raise typer.Exit(code=1)
     if not ev_path.is_file():
         console.print(f"[red]evidence missing:[/red] {evidence}")
@@ -200,7 +200,7 @@ def deception_check(
 
 @app.command()
 def serve(vault: str = typer.Option(None, "--vault")):
-    """Start the tradeforge MCP server (stdio)."""
+    """Start the sauron MCP server (stdio)."""
     from . import mcp_server
 
     mcp_server.main(_vault_opt(vault) if vault else None)

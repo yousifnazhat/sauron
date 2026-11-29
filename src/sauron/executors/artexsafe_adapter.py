@@ -62,7 +62,7 @@ class ArtexsafeAdapter:
         ev_path = ev_dir / "output.md"
 
         g = item.gate_context
-        task_desc = f"""Authorized engagement technique (from the tradeforge vault, method: {item.method_ref}).
+        task_desc = f"""Authorized engagement technique (from the sauron vault, method: {item.method_ref}).
 Target: {g.get('target', '')} | Scope: {g.get('scope', '')} | Basis: {g.get('basis', '')} | Type: {g.get('engagement_type', '')}
 
 {item.instructions[:6000]}"""

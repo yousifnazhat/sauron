@@ -1,4 +1,4 @@
-"""tradeforge MCP server — 9 tools wrapping the same primitives the CLI uses.
+"""sauron MCP server — 9 tools wrapping the same primitives the CLI uses.
 
 Single source of truth: every tool calls vault/gate/ingest/lint/deception
 functions; nothing is re-implemented.
@@ -12,7 +12,7 @@ from fastmcp import FastMCP
 from . import deception, gate, ingest, lint, vault as V
 from . import coverage, plan as plan_mod, run as run_mod, state as state_mod
 
-mcp = FastMCP("tradeforge")
+mcp = FastMCP("sauron")
 
 _VAULT: Path | None = None
 

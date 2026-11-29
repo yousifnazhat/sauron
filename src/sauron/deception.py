@@ -7,7 +7,7 @@ a defender-controlled sink. deception_check() is the pre-action sanity check
 an agent calls before using ANY discovered credential or visiting ANY
 discovered path outside declared scope.
 
-Enforcement is contract + lint, not interception: tradeforge is not the
+Enforcement is contract + lint, not interception: sauron is not the
 executor. The methodology instructs agents to call this before acting; the
 close-time lint catches secrets that leaked anyway.
 """
@@ -63,7 +63,7 @@ LOCATION_PATTERNS = re.compile(
 
 URL_EXTRACT = re.compile(r"(?:https?://|[\w.-]+\.[a-z]{2,})(?:/\S*)?", re.IGNORECASE)
 
-CANARY_REGISTRY = ".tradeforge/canaries.txt"
+CANARY_REGISTRY = ".sauron/canaries.txt"
 
 VERDICTS = ("likely-deception", "uncertain", "clean")
 

@@ -18,7 +18,7 @@ Compounding security tradecraft: every engagement makes the next one sharper.
 
 Status verbs are fixed: **Reported | Vendor-confirmed | Public**.
 Never write "patched/fixed" without written vendor sign-off.
-Never commit live secrets — `tradeforge close` lint-enforces this.
+Never commit live secrets — `sauron close` lint-enforces this.
 """
 
 RESEARCH_INDEX_HEADER = """# Research Index
@@ -41,7 +41,7 @@ with execution steps, prerequisites, and indicators.
 ## Add new methods
 
 When you discover a new method during an engagement:
-1. `tradeforge triage P-NNN --decision promote --method-name "..."` creates it from a paper
+1. `sauron triage P-NNN --decision promote --method-name "..."` creates it from a paper
 2. Or write `Methods/<name>.md` by hand following the template
 3. Update Used In when an engagement applies it
 """
@@ -133,7 +133,7 @@ _(none yet)_
 # ---------------------------------------------------------------- scaffolder
 
 VAULT_DIRS = [
-    ".tradeforge",
+    ".sauron",
     "Methods",
     "Engagements",
     "Research/inbox",
@@ -155,9 +155,9 @@ __pycache__/
 def init_vault(directory: str, demo: bool = False) -> dict:
     """Scaffold a vault at `directory`. With demo=True, ingest two live seeds."""
     root = Path(directory).expanduser().resolve()
-    marker = root / ".tradeforge"
+    marker = root / ".sauron"
     if marker.is_dir():
-        raise SystemExit(f"error: {root} is already a tradeforge vault")
+        raise SystemExit(f"error: {root} is already a sauron vault")
     root.mkdir(parents=True, exist_ok=True)
     for d in VAULT_DIRS:
         (root / d).mkdir(parents=True, exist_ok=True)
@@ -178,10 +178,10 @@ def init_vault(directory: str, demo: bool = False) -> dict:
     import importlib.resources as _res
     mdir = root / "methodology"
     for name in ("engagement-handoff.md", "executor-contract.md"):
-        src = _res.files("tradeforge") / "methodology" / name
+        src = _res.files("sauron") / "methodology" / name
         (mdir / name).write_bytes(src.read_bytes())
     # canary registry + drill registry (empty, documented)
-    (root / ".tradeforge/canaries.txt").write_text(
+    (root / ".sauron/canaries.txt").write_text(
         "# One known canary value per line (from your blue team).\n"
         "# deception_check greps discoveries against these — match = likely-deception.\n"
     )

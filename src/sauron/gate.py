@@ -1,7 +1,7 @@
 """Authorization gate: the 4-field contract.
 
 No engagement action proceeds until target/scope/basis/engagement_type are
-all recorded. tradeforge never executes attack tools itself — the gate is the
+all recorded. sauron never executes attack tools itself — the gate is the
 contract executors are instructed (via methodology/) to check before dispatch.
 """
 from __future__ import annotations

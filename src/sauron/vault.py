@@ -10,7 +10,7 @@ import re
 import shutil
 from pathlib import Path
 
-VAULT_MARKER = ".tradeforge"
+VAULT_MARKER = ".sauron"
 
 TRIAGED_CLASSES = [
     "skill-poisoning",
@@ -28,21 +28,21 @@ def resolve_vault(explicit: str | None = None) -> Path:
     if explicit:
         p = Path(explicit).expanduser().resolve()
         if not (p / VAULT_MARKER).is_dir():
-            raise SystemExit(f"error: {p} is not a tradeforge vault (no {VAULT_MARKER}/ marker). Run: tradeforge init {p}")
+            raise SystemExit(f"error: {p} is not a sauron vault (no {VAULT_MARKER}/ marker). Run: sauron init {p}")
         return p
-    env = os.environ.get("TRADEFORGE_VAULT")
+    env = os.environ.get("SAURON_VAULT")
     if env:
         p = Path(env).expanduser().resolve()
         if not (p / VAULT_MARKER).is_dir():
-            raise SystemExit(f"error: TRADEFORGE_VAULT={env} is not a tradeforge vault (no {VAULT_MARKER}/ marker).")
+            raise SystemExit(f"error: SAURON_VAULT={env} is not a sauron vault (no {VAULT_MARKER}/ marker).")
         return p
     cur = Path.cwd().resolve()
     for candidate in [cur, *cur.parents]:
         if (candidate / VAULT_MARKER).is_dir():
             return candidate
     raise SystemExit(
-        "error: no tradeforge vault found. Pass --vault, set TRADEFORGE_VAULT, "
-        "or run from inside a vault. Create one with: tradeforge init <dir>"
+        "error: no sauron vault found. Pass --vault, set SAURON_VAULT, "
+        "or run from inside a vault. Create one with: sauron init <dir>"
     )
 
 

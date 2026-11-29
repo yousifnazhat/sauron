@@ -24,7 +24,7 @@ CVELIST_RAW = (
 )
 ATOM = "{http://www.w3.org/2005/Atom}"
 
-UA = {"User-Agent": "tradeforge/0.1.0 (security research ingestion)"}
+UA = {"User-Agent": "sauron/0.1.0 (security research ingestion)"}
 TIMEOUT = 30
 
 
@@ -97,7 +97,7 @@ def fetch_paper(vault_path: Path, arxiv_id: str) -> dict:
         "authors": author_line,
         "published": published,
         "summary_head": " ".join(summary.split())[:200],
-        "next": "fill {FILL} fields, then: tradeforge triage "
+        "next": "fill {FILL} fields, then: sauron triage "
         f"{nnn} --decision promote|append|reference",
     }
 

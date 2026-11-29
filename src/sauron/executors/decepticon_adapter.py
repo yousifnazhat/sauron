@@ -1,4 +1,4 @@
-"""Decepticon adapter — dispatch tradeforge plan items to the Decepticon
+"""Decepticon adapter — dispatch sauron plan items to the Decepticon
 MCP server (BitterSecurity/Decepticon). Decepticon's benchmarked agent is
 the muscle; the corpus-derived item is its bounded instruction.
 """
@@ -42,7 +42,7 @@ class DecepticonAdapter:
         ev_path = ev_dir / "output.md"
 
         g = item.gate_context
-        task = f"""Authorized engagement task (bounded, from the tradeforge vault).
+        task = f"""Authorized engagement task (bounded, from the sauron vault).
 
 Target: {g.get('target', '')} | Scope: {g.get('scope', '')}
 Basis: {g.get('basis', '')} | Type: {g.get('engagement_type', '')}

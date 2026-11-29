@@ -6,7 +6,7 @@ live-state tokens, returning ordered attack items. This is Gate 0 turned
 active: the corpus stops being a reference and becomes the weapon load.
 
 The lethality delta: ARTEX/Cairn replan from state × model-baseline
-knowledge; tradeforge replans from state × the compounded corpus.
+knowledge; sauron replans from state × the compounded corpus.
 """
 from __future__ import annotations
 
@@ -128,7 +128,7 @@ def engagement_plan(
         "items": items,
         "count": len(items),
         "note": (
-            "plan generated from the corpus. Dispatch items via `tradeforge run`. "
+            "plan generated from the corpus. Dispatch items via `sauron run`. "
             "Close refuses until every item is finding-or-evidence (coverage gate)."
         ),
     }

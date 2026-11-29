@@ -1,6 +1,6 @@
 # Executor Contract
 
-tradeforge does not execute attack tools. Your executor does. This document is the discipline contract between them.
+sauron does not execute attack tools. Your executor does. This document is the discipline contract between them.
 
 ## Authorization
 

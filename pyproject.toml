@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tradeforge"
+name = "sauron"
 version = "0.1.0"
 description = "The tradecraft vault that compounds — and the discipline layer your agents are missing. Executor-agnostic knowledge + authorization-gate tooling for security researchers."
 readme = "README.md"
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-tradeforge = "tradeforge.cli:app"
+sauron = "sauron.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -27,4 +27,4 @@ where = ["src"]
 package-dir = {"" = "src"}
 
 [tool.setuptools.package-data]
-tradeforge = ["methodology/*.md"]
+sauron = ["methodology/*.md"]
