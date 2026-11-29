@@ -83,7 +83,7 @@ def gate_record(
     target: str = typer.Option("", "--target"),
     scope: str = typer.Option("", "--scope"),
     basis: str = typer.Option("", "--basis"),
-    type_: str = typer.Option("", "--type", "--engagement-type", dest="engagement_type"),
+    type_: str = typer.Option("", "--type", "--engagement-type"),
     vault: str = typer.Option(None, "--vault"),
 ):
     """Record authorization fields; incomplete until all four are set."""
@@ -113,7 +113,7 @@ def triage(
 ):
     """Triage a research note: promote to method, append to method, or file as reference."""
     r = V.triage_note(_vault_opt(vault), note_id, decision, method_name, note_class)
-    console.print(f"[green]{decision}[/green] {note_id} → {r['moved_to']} (status: {r['status']})"
+    console.print(f"[green]{decision}[/green] {note_id} → {r['moved_to']} (status: {r['status']})")
 
 
 # ------------------------------------------------------------------ finding

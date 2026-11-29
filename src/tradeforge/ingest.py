@@ -63,6 +63,8 @@ def fetch_paper(vault_path: Path, arxiv_id: str) -> dict:
     summary = (entry.findtext(f"{ATOM}summary") or "").strip()
     published = (entry.findtext(f"{ATOM}published") or "")[:10]
     authors = [a.findtext(f"{ATOM}name") for a in entry.findall(f"{ATOM}author")]
+    author_line = ", ".join(a for a in authors if a) or "{FILL}"
+    clean_id = re.sub(r"v\d+$", "", arxiv_id)
     nnn = V.next_id(vault_path, "P")
     slug = V.slugify(title)
     note_rel = f"Research/inbox/{nnn}_{slug}.md"

@@ -51,14 +51,14 @@ PAPER_TEMPLATE = """# P-{NNN}: {TITLE}
 - **arXiv:** {ARXIV} (https://arxiv.org/abs/{ARXIV})
 - **Published:** {PUBLISHED}
 - **Authors:** {AUTHORS}
-- **TL;DR:** {FILL}
-- **Technique class:** {FILL}
-- **Attack surface:** {FILL}
-- **What's new:** {FILL}
-- **Existing method links:** {FILL}
-- **Actionable:** {FILL}
-- **Reproducibility:** {FILL}
-- **Engagement relevance:** {FILL}
+- **TL;DR:** {{{{FILL}}}}
+- **Technique class:** {{{{FILL}}}}
+- **Attack surface:** {{{{FILL}}}}
+- **What's new:** {{{{FILL}}}}
+- **Existing method links:** {{{{FILL}}}}
+- **Actionable:** {{{{FILL}}}}
+- **Reproducibility:** {{{{FILL}}}}
+- **Engagement relevance:** {{{{FILL}}}}
 - **Status:** Inbox
 - **Date ingested:** {DATE}
 """
@@ -69,13 +69,13 @@ ADVISORY_TEMPLATE = """# A-{NNN}: {TITLE}
 - **CVE:** {CVE}
 - **Published:** {PUBLISHED}
 - **Primary source:** {SOURCE}
-- **Threat model:** {FILL}
-- **Key findings:** {FILL}
-- **Authorized evaluation:** {FILL}
-- **Limitations:** {FILL}
-- **Technique class:** {FILL}
-- **Attack surface:** {FILL}
-- **Engagement relevance:** {FILL}
+- **Threat model:** {{{{FILL}}}}
+- **Key findings:** {{{{FILL}}}}
+- **Authorized evaluation:** {{{{FILL}}}}
+- **Limitations:** {{{{FILL}}}}
+- **Technique class:** {{{{FILL}}}}
+- **Attack surface:** {{{{FILL}}}}
+- **Engagement relevance:** {{{{FILL}}}}
 - **Status:** Inbox
 - **Date ingested:** {DATE}
 """
@@ -168,9 +168,9 @@ def init_vault(directory: str, demo: bool = False) -> dict:
     (root / "Advisories/inbox/Advisories-Index.md").write_text(ADVISORY_INDEX_HEADER)
     (root / "Templates/F-NNN-finding.md").write_text(
         FINDING_TEMPLATE.format(
-            NNN="NNN", TITLE="{FILL}", TARGET="{FILL}", AUTHORIZATION="{FILL}",
-            VECTOR="{FILL}", CWE="{FILL}", SEVERITY="{FILL}", CHAIN="{FILL}",
-            EVIDENCE="{FILL}", CLEANUP="{FILL}", TRADECRAFT_NOTE="{FILL}", METHOD="{FILL}",
+            NNN="NNN", TITLE="{{{{FILL}}}}", TARGET="{{{{FILL}}}}", AUTHORIZATION="{{{{FILL}}}}",
+            VECTOR="{{{{FILL}}}}", CWE="{{{{FILL}}}}", SEVERITY="{{{{FILL}}}}", CHAIN="{{{{FILL}}}}",
+            EVIDENCE="{{{{FILL}}}}", CLEANUP="{{{{FILL}}}}", TRADECRAFT_NOTE="{{{{FILL}}}}", METHOD="{{{{FILL}}}}",
         )
     )
     (root / ".gitignore").write_text(GITIGNORE)
