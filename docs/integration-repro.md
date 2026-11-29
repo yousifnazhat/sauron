@@ -50,16 +50,29 @@ dispatched engagement `sauron-probe` — thread created via
 `POST :2024/threads`, run started, and the graph executed the bounded goal
 to `status: "success"` with `findings_available: false`.
 
-Wrapper behaviors the adapter must respect (all verified live):
-1. **stdin EOF is a shutdown signal** — close early and in-flight calls die
+Wrapper behaviors the adapter must respect (all verified live on 2.2.2):
+1. **every request needs `"jsonrpc": "2.0"`** — a version-less message is
+   silently dropped: the inner exec spawns, the backend never receives the
+   call, and the session hangs to deadline. This was THE integration bug
+   (found via burst-payload dump against byte-identical working probes).
+2. **stdin EOF is a shutdown signal** — close early and in-flight calls die
    silently. The adapter holds stdin open and reads until every id answers.
-2. **one-burst writes** — phased writes (initialize → wait → rest) spawn the
-   per-call `docker compose exec` but never deliver the call to the backend;
-   writing initialize + initialized + calls in one burst is the pattern that
-   reliably reaches langgraph.
-3. **latency** — a `start_engagement` call costs ~3–5 min through the wrapper
-   (per-call container exec). Dispatch is async: the adapter records the
-   thread_id and returns; long-run polling is the operator's/benchmark's job.
+3. **latency** — warm-backend calls answer in seconds (full adapter chain —
+   start + status + findings — measured at 12.7s); the first calls after a
+   container boot can take minutes (engagement warmup). Dispatch is async:
+   the adapter records the thread_id and returns; long-run polling is the
+   operator's/benchmark's job.
+4. **exonerated by live A/B** (tested, not required): CWD, `$PWD`,
+   `DECEPTICON_HOME`, one-burst vs phased writes, and argument
+   size/encoding — the adapter sets cwd/DECEPTICON_HOME to the Decepticon
+   home only as conservative hygiene.
+
+Adapter E2E (live): dispatch → `decepticon_start_engagement` → engagement
+`sauron-decepticon-jsonrpc-fixed` created, thread `01a2257c-dd8e-…`,
+`engagement_status` → `running`, `engagement_findings` → none yet (run in
+flight), evidence saved, ItemResult clean. VERDICT: PASS in 12.7s. The
+exact payload of every session is dumped to `recon/last-mcp-burst.jsonl`
+in the vault for provenance.
 
 ## Fleet
 
