@@ -55,34 +55,73 @@ class DecepticonAdapter:
 
     def _mcp(self, calls: list[dict]) -> dict[str, dict]:
         """One stdio session: initialize -> initialized -> each call. Returns
-        {id: result} for the calls that completed."""
-        lines = [json.dumps(_INIT), json.dumps(_INITIALIZED)]
+        {id: result} for the calls that completed.
+
+        The Decepticon MCP wrapper treats stdin EOF as a shutdown signal —
+        closing stdin early kills in-flight tool calls (verified live). So:
+        keep stdin open, read responses line-by-line until every expected id
+        has answered or the deadline passes, then close.
+        """
+        import select
+        import time as _time
         ids = []
         for i, c in enumerate(calls, 2):
-            c = dict(c)
-            c["id"] = i
+            calls[i - 2] = dict(c, id=i)
             ids.append(i)
-            lines.append(json.dumps(c))
-        payload = "\n".join(lines) + "\n"
-        try:
-            proc = subprocess.run(
-                [self.bin, "mcp", "serve"], input=payload, capture_output=True,
-                text=True, timeout=self.serve_timeout,
-            )
-        except subprocess.TimeoutExpired:
-            return {}
+        proc = subprocess.Popen(
+            [self.bin, "mcp", "serve"], stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+        )
         out: dict[str, dict] = {}
-        for line in (proc.stdout or "").splitlines():
-            line = line.strip()
-            if not line:
-                continue
+        try:
+            proc.stdin.write(json.dumps(_INIT) + "\n")
+            proc.stdin.flush()
+            # wait for initialize result before proceeding (wrapper requires it)
+            deadline = _time.monotonic() + 30
+            init_done = False
+            while _time.monotonic() < deadline:
+                if select.select([proc.stdout], [], [], 1)[0]:
+                    line = proc.stdout.readline()
+                    try:
+                        d = json.loads(line)
+                    except (json.JSONDecodeError, ValueError):
+                        continue
+                    if d.get("id") == 1 and "result" in d:
+                        init_done = True
+                        break
+                if proc.poll() is not None:
+                    break
+            if not init_done:
+                return out
+            proc.stdin.write(json.dumps(_INITIALIZED) + "\n")
+            for c in calls:
+                proc.stdin.write(json.dumps(c) + "\n")
+            proc.stdin.flush()
+            # read until every call id answers (stdin stays OPEN while waiting)
+            deadline = _time.monotonic() + self.serve_timeout
+            while len(out) < len(ids) and _time.monotonic() < deadline:
+                if select.select([proc.stdout], [], [], 5)[0]:
+                    line = proc.stdout.readline()
+                    if not line:
+                        break
+                    try:
+                        d = json.loads(line)
+                    except (json.JSONDecodeError, ValueError):
+                        continue
+                    if d.get("id") in ids and "result" in d:
+                        out[str(d["id"])] = d["result"]
+                elif proc.poll() is not None:
+                    break
+            return out
+        finally:
             try:
-                d = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if d.get("id") in ids and "result" in d:
-                out[str(d["id"])] = d["result"]
-        return out
+                proc.stdin.close()
+            except Exception:
+                pass
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
 
     @staticmethod
     def _content_text(result: dict) -> str:
