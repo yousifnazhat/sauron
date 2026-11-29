@@ -132,9 +132,11 @@ def start_engagement(surface: str, stage: str = "recon") -> dict:
 
 
 @mcp.tool
-def dispatch_round(executor_names: list[str] | None = None) -> dict:
-    """Dispatch untested items to the fleet; each result flows through deception_check and evidence enforcement."""
-    return run_mod.dispatch_round(_vault(), executor_names)
+def dispatch_round(executor_names: list[str] | None = None,
+                   cross_validate: bool = False) -> dict:
+    """Dispatch untested items to the fleet (round-robin; cross_validate sends every item to every executor).
+    Each result flows through deception_check and evidence enforcement."""
+    return run_mod.dispatch_round(_vault(), executor_names, cross_validate)
 
 
 @mcp.tool

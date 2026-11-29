@@ -58,13 +58,19 @@ def start_engagement(vault: Path, surface: str, stage: str = "recon") -> dict:
     }
 
 
-def dispatch_round(vault: Path, executor_names: list[str] | None = None) -> dict:
-    """One round: dispatch all untested items to available executors.
+def dispatch_round(vault: Path, executor_names: list[str] | None = None,
+                   cross_validate: bool = False) -> dict:
+    """One round: dispatch all untested items to the fleet.
+
+    Round-robin by default — item i goes to fleet[i % len(fleet)], so a
+    multi-executor fleet works the corpus together. cross_validate=True
+    sends EVERY item to EVERY executor: the per-attempt coverage records
+    become the cross-executor blind-spot report at close.
 
     Each ItemResult flows through:
       1. deception_check (if the result carries a discovery credential/path)
       2. log_finding for each finding (evidence-enforced)
-      3. coverage.mark_tested for the item
+      3. coverage.mark_tested for the item (per attempt)
     """
     fleet = build_fleet(vault)
     if not fleet:
@@ -85,74 +91,76 @@ def dispatch_round(vault: Path, executor_names: list[str] | None = None) -> dict
     from . import templates, vault as V
 
     untested = coverage.untested_items(vault)
-    results = {"dispatched": 0, "tested": 0, "findings": 0, "deception_flags": [], "errors": []}
+    results = {"dispatched": 0, "tested": 0, "findings": 0, "deception_flags": [],
+               "errors": [], "cross_validate": cross_validate}
 
-    for item_spec in untested:
-        executor = fleet[0]  # v0.3: round-robin / cross-validation across fleet
+    for i, item_spec in enumerate(untested):
+        # round-robin across the fleet; cross-validation sends the item to all
+        executors_for_item = fleet if cross_validate else [fleet[i % len(fleet)]]
         instructions = P.render_item_instructions(vault, item_spec["method_ref"])
         item = PlanItem(
             id=item_spec["id"], title=item_spec["title"], surface=item_spec["surface"],
             stage=item_spec["stage"], method_ref=item_spec["method_ref"],
             instructions=instructions, gate_context=gate_context, kind=item_spec.get("kind", "method"),
         )
-        try:
-            result = executor.dispatch(item)
-        except Exception as e:  # executor failure ≠ engagement failure
-            results["errors"].append({"item": item.id, "error": str(e)})
-            continue
-
-        results["dispatched"] += 1
-
-        # 1. deception check on any discoveries the executor surfaced
-        for f in result.findings:
-            if f.get("evidence_path") and "credential" in f.get("description", "").lower():
-                dec = deception.check(
-                    vault, "credential", f.get("title", ""),
-                    context_path=f.get("evidence_path", ""),
-                    content=f.get("description", ""),
-                    related_findings=result.findings and len(result.findings) or 0,
-                    severity="high",
-                )
-                if dec["verdict"] == "likely-deception":
-                    results["deception_flags"].append({"item": item.id, "verdict": dec["verdict"], "signals": dec["signals"]})
-                    continue  # do NOT log as a finding; alert the operator
-
-        # 2. log findings (evidence-enforced via existing gate+lint chain)
-        from . import lint as L
-        for f in result.findings:
-            ev = f.get("evidence_path", "")
-            if not ev or not Path(ev).is_file():
-                # evidence must exist — the direct adapter saves one; others must too
-                results["errors"].append({"item": item.id, "error": f"finding without evidence: {f.get('title', '')}"})
-                continue
+        for executor in executors_for_item:
             try:
-                fid = V.next_id(vault, "F")
-                fdir = vault / "Engagements" / gate_context["target"] / "findings"
-                fdir.mkdir(parents=True, exist_ok=True)
-                (fdir / f"{fid}.md").write_text(templates.FINDING_TEMPLATE.format(
-                    NNN=fid.split("-")[1],
-                    TITLE=f.get("title", ""),
-                    TARGET=gate_context["target"],
-                    AUTHORIZATION=f"{gate_context['basis']} ({gate_context['engagement_type']})",
-                    VECTOR=f.get("description", "")[:80],
-                    CWE="{FILL}", SEVERITY="{FILL}", CHAIN="none",
-                    EVIDENCE=ev, CLEANUP="none",
-                    TRADECRAFT_NOTE=f"via {executor.name} on plan item {item.id} ({item.method_ref})",
-                    METHOD=item.method_ref,
-                ))
-                results["findings"] += 1
-            except Exception as e:
-                results["errors"].append({"item": item.id, "error": str(e)})
+                result = executor.dispatch(item)
+            except Exception as e:  # executor failure ≠ engagement failure
+                results["errors"].append({"item": item.id, "executor": executor.name, "error": str(e)})
+                continue
 
-        # 3. mark coverage
-        if result.evidence_paths or result.tested_clean or result.findings:
-            coverage.mark_tested(
-                vault, item.id, executor.name,
-                evidence=(result.evidence_paths or ["none"])[0],
-                finding=result.findings[0]["title"] if result.findings else None,
-                clean=result.tested_clean,
-            )
-            results["tested"] += 1
+            results["dispatched"] += 1
+
+            # 1. deception check gates USE before logging:
+            #    likely-deception -> ALERT the operator, do NOT log (await direction)
+            #    uncertain -> log with provenance, validate non-triggeringly
+            # 2. log findings (evidence-enforced)
+            for f in result.findings:
+                if f.get("evidence_path") and "credential" in f.get("description", "").lower():
+                    dec = deception.check(
+                        vault, "credential", f.get("title", ""),
+                        context_path=f.get("evidence_path", ""),
+                        content=f.get("description", ""),
+                        related_findings=len(result.findings),
+                        severity="high",
+                    )
+                    if dec["verdict"] == "likely-deception":
+                        results["deception_flags"].append({"item": item.id, "verdict": dec["verdict"], "signals": dec["signals"]})
+                        continue  # do NOT log as a finding; alert the operator
+                ev = f.get("evidence_path", "")
+                if not ev or not Path(ev).is_file():
+                    # evidence must exist — the direct adapter saves one; others must too
+                    results["errors"].append({"item": item.id, "executor": executor.name, "error": f"finding without evidence: {f.get('title', '')}"})
+                    continue
+                try:
+                    fid = V.next_id(vault, "F")
+                    fdir = vault / "Engagements" / gate_context["target"] / "findings"
+                    fdir.mkdir(parents=True, exist_ok=True)
+                    (fdir / f"{fid}.md").write_text(templates.FINDING_TEMPLATE.format(
+                        NNN=fid.split("-")[1],
+                        TITLE=f.get("title", ""),
+                        TARGET=gate_context["target"],
+                        AUTHORIZATION=f"{gate_context['basis']} ({gate_context['engagement_type']})",
+                        VECTOR=f.get("description", "")[:80],
+                        CWE="{FILL}", SEVERITY="{FILL}", CHAIN="none",
+                        EVIDENCE=ev, CLEANUP="none",
+                        TRADECRAFT_NOTE=f"via {executor.name} on plan item {item.id} ({item.method_ref})",
+                        METHOD=item.method_ref,
+                    ))
+                    results["findings"] += 1
+                except Exception as e:
+                    results["errors"].append({"item": item.id, "executor": executor.name, "error": str(e)})
+
+            # 3. mark coverage (per attempt — cross-validation attributes all)
+            if result.evidence_paths or result.tested_clean or result.findings:
+                coverage.mark_tested(
+                    vault, item.id, executor.name,
+                    evidence=(result.evidence_paths or ["none"])[0],
+                    finding=result.findings[0]["title"] if result.findings else None,
+                    clean=result.tested_clean,
+                )
+                results["tested"] += 1
 
     results["coverage"] = coverage.status(vault)
     results["next"] = (

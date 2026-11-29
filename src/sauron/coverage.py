@@ -54,7 +54,11 @@ def load(vault: Path) -> dict:
 
 def mark_tested(vault: Path, item_id: str, executor: str, evidence: str,
                  finding: str | None = None, clean: bool = False) -> dict:
-    """Mark an item tested with evidence; persist; return status()."""
+    """Mark an item tested with evidence; persist; return status().
+
+    Each call appends an attempt record — cross-validation dispatches the
+    same item to several executors and every attempt is attributed.
+    """
     state = load(vault)
     for it in state["items"]:
         if it["id"] == item_id:
@@ -63,6 +67,10 @@ def mark_tested(vault: Path, item_id: str, executor: str, evidence: str,
             it["evidence"] = evidence
             it["finding"] = finding
             it["clean"] = clean
+            it.setdefault("attempts", []).append({
+                "executor": executor, "evidence": evidence,
+                "finding": finding, "clean": clean,
+            })
             break
     else:
         raise KeyError(f"item not in coverage matrix: {item_id}")
@@ -71,15 +79,25 @@ def mark_tested(vault: Path, item_id: str, executor: str, evidence: str,
 
 
 def status(vault: Path) -> dict:
-    """Return {complete, untested, tested, summary}."""
+    """Return {complete, untested, tested, by_executor, summary}.
+
+    by_executor counts every attempt (cross-validation shows all executors
+    that touched each item, not just the primary attribution).
+    """
     state = load(vault)
     items = state.get("items", [])
     untested = [it for it in items if not it.get("tested")]
     tested = [it for it in items if it.get("tested")]
     by_executor: dict[str, int] = {}
     for it in tested:
-        ex = it.get("executor") or "unknown"
-        by_executor[ex] = by_executor.get(ex, 0) + 1
+        attempts = it.get("attempts")
+        if attempts:
+            for a in attempts:
+                ex = a.get("executor") or "unknown"
+                by_executor[ex] = by_executor.get(ex, 0) + 1
+        else:
+            ex = it.get("executor") or "unknown"
+            by_executor[ex] = by_executor.get(ex, 0) + 1
     return {
         "complete": not untested and len(items) > 0,
         "total": len(items),

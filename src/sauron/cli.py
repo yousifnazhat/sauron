@@ -229,9 +229,10 @@ def start_engagement(
 @app.command("run-dispatch")
 def run_dispatch(
     vault: str = typer.Option(None, "--vault"),
+    cross_validate: bool = typer.Option(False, "--cross-validate", help="Send every item to every executor (per-attempt blind-spot report at close; costs more)."),
 ):
-    """Dispatch untested plan items to available executors. Return-to-untested on re-run."""
-    r = run_mod.dispatch_round(_vault_opt(vault))
+    """Dispatch untested plan items to the fleet (round-robin). Return-to-untested on re-run."""
+    r = run_mod.dispatch_round(_vault_opt(vault), cross_validate=cross_validate)
     if "ALERT" in r:
         console.print(f"[red]{r['ALERT']}[/red]")
     console.print(f"[green]dispatched:[/green] {r['dispatched']}  tested: {r['tested']}  findings: {r['findings']}")
