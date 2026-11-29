@@ -76,7 +76,10 @@ class DecepticonAdapter:
         ids = []
         lines = [json.dumps(_INIT), json.dumps(_INITIALIZED)]
         for i, c in enumerate(calls, 2):
-            lines.append(json.dumps(dict(c, id=i)))
+            # jsonrpc is REQUIRED on every request — a version-less message is
+            # silently dropped by the wrapper (verified: the call never
+            # executes, the session hangs until deadline)
+            lines.append(json.dumps({"jsonrpc": "2.0", **c, "id": i}))
             ids.append(i)
 
         import os
