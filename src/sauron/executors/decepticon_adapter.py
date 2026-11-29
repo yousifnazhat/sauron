@@ -91,7 +91,10 @@ class DecepticonAdapter:
         out: dict[str, dict] = {}
         try:
             # one burst, exactly like every verified raw probe
-            proc.stdin.write("\n".join(lines) + "\n")
+            payload = "\n".join(lines) + "\n"
+            (self.vault / "recon").mkdir(parents=True, exist_ok=True)
+            (self.vault / "recon" / "last-mcp-burst.jsonl").write_text(payload)
+            proc.stdin.write(payload)
             proc.stdin.flush()
             deadline = _time.monotonic() + self.serve_timeout
             while len(out) < len(ids) and _time.monotonic() < deadline:
