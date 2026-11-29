@@ -59,7 +59,7 @@ def start_engagement(vault: Path, surface: str, stage: str = "recon") -> dict:
 
 
 def dispatch_round(vault: Path, executor_names: list[str] | None = None,
-                   cross_validate: bool = False) -> dict:
+                   cross_validate: bool = False, limit: int = 0) -> dict:
     """One round: dispatch all untested items to the fleet.
 
     Round-robin by default — item i goes to fleet[i % len(fleet)], so a
@@ -91,8 +91,10 @@ def dispatch_round(vault: Path, executor_names: list[str] | None = None,
     from . import templates, vault as V
 
     untested = coverage.untested_items(vault)
+    if limit and limit > 0:
+        untested = untested[:limit]  # cost control: real agent runs are not free
     results = {"dispatched": 0, "tested": 0, "findings": 0, "deception_flags": [],
-               "errors": [], "cross_validate": cross_validate}
+               "errors": [], "cross_validate": cross_validate, "limited_to": limit or None}
 
     for i, item_spec in enumerate(untested):
         # round-robin across the fleet; cross-validation sends the item to all
