@@ -1,5 +1,10 @@
 # sauron
 
+[![CI](https://github.com/yousifnazhat/sauron/actions/workflows/ci.yml/badge.svg)](https://github.com/yousifnazhat/sauron/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+[![Tests: 31](https://img.shields.io/badge/tests-31_passing-brightgreen)](tests/)
+
 **Your tradecraft should compound. Your agents should stay disciplined.**
 
 Keep your executor — ARTEX, Cairn, Strix, HexStrike, anything. Sauron is the memory and the discipline layer they don't have: a compounding technique vault, an in-code authorization gate, evidence-enforced findings, a research-ingestion pipeline, and a honeypot detector for your agents.

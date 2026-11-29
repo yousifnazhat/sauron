@@ -147,12 +147,13 @@ def _backlink_methods(vault: Path, target: str, fdir: Path) -> list[str]:
         mtext = mpath.read_text().rstrip("\n")
         entry = f"- [[{target} engagement]]"
         if "_(none yet)_" in mtext:
-            mtext = mtext.replace("## Used In\n\n_(none yet)_", f"## Used In\n\n{entry}")
+            mtext = mtext.replace("## Findings Generated\n\n_(none yet)_",
+                                  f"## Findings Generated\n\n{entry}")
         else:
             mtext += f"\n{entry}\n"
-        # append into the Used In section (or at end if heading missing)
-        if "## Used In" not in mtext:
-            mtext += f"\n## Used In\n\n{entry}\n"
+        # append into the Findings Generated section (or at end if heading missing)
+        if "## Findings Generated" not in mtext:
+            mtext += f"\n## Findings Generated\n\n{entry}\n"
         mpath.write_text(mtext + ("\n" if not mtext.endswith("\n") else ""))
         linked.append(method)
     return linked
