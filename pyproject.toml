@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sauron"
-version = "0.1.0"
+name = "sauron-vault"
+version = "0.2.0"
 description = "The tradecraft vault that compounds — and the discipline layer your agents are missing. Executor-agnostic knowledge + authorization-gate tooling for security researchers."
 readme = "README.md"
 requires-python = ">=3.11"

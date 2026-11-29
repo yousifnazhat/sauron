@@ -7,7 +7,7 @@ Sauron also bundles **no executors**. It does not ship scanners, agents, or C2. 
 ## Variation 1 — Laptop only (works day one)
 
 ```bash
-pipx install git+https://github.com/yousifnazhat/sauron.git
+pipx install sauron-vault
 sauron init ~/vault --demo
 cd ~/vault && claude mcp add sauron -- sauron mcp serve
 ```
@@ -24,7 +24,7 @@ All target-facing traffic from a dedicated box; all discipline from sauron. Two 
 
 ```bash
 # on Kali:
-pipx install git+https://github.com/yousifnazhat/sauron.git
+pipx install sauron-vault
 sauron init ~/vault --demo
 claude mcp add sauron -- sauron mcp serve
 ```

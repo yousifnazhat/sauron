@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/yousifnazhat/sauron/actions/workflows/ci.yml/badge.svg)](https://github.com/yousifnazhat/sauron/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org)
+[![PyPI](https://img.shields.io/pypi/v/sauron-vault)](https://pypi.org/project/sauron-vault/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Tests: 31](https://img.shields.io/badge/tests-31_passing-brightgreen)](tests/)
 
