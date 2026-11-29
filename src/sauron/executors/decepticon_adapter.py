@@ -54,50 +54,35 @@ class DecepticonAdapter:
             return False
 
     def _mcp(self, calls: list[dict]) -> dict[str, dict]:
-        """One stdio session: initialize -> initialized -> each call. Returns
-        {id: result} for the calls that completed.
+        """One stdio session. Returns {id: result} for the calls that answered.
 
-        The Decepticon MCP wrapper treats stdin EOF as a shutdown signal —
-        closing stdin early kills in-flight tool calls (verified live). So:
-        keep stdin open, read responses line-by-line until every expected id
-        has answered or the deadline passes, then close.
+        Two live-verified wrapper behaviors shape this (Decepticon 2.2.2):
+          1. stdin EOF is a shutdown signal — never close early; hold the
+             pipe open and read responses as they arrive.
+          2. the wrapper replays the session into a per-call `docker compose
+             exec` — phased writes (init -> wait -> rest) spawn the exec but
+             never deliver the call; ONE burst containing initialize +
+             initialized + every call is the pattern that reliably reaches
+             the langgraph backend (verified: start_engagement dispatched).
         """
         import select
         import time as _time
+
         ids = []
+        lines = [json.dumps(_INIT), json.dumps(_INITIALIZED)]
         for i, c in enumerate(calls, 2):
-            calls[i - 2] = dict(c, id=i)
+            lines.append(json.dumps(dict(c, id=i)))
             ids.append(i)
+
         proc = subprocess.Popen(
             [self.bin, "mcp", "serve"], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
         )
         out: dict[str, dict] = {}
         try:
-            proc.stdin.write(json.dumps(_INIT) + "\n")
+            # one burst, exactly like every verified raw probe
+            proc.stdin.write("\n".join(lines) + "\n")
             proc.stdin.flush()
-            # wait for initialize result before proceeding (wrapper requires it)
-            deadline = _time.monotonic() + 30
-            init_done = False
-            while _time.monotonic() < deadline:
-                if select.select([proc.stdout], [], [], 1)[0]:
-                    line = proc.stdout.readline()
-                    try:
-                        d = json.loads(line)
-                    except (json.JSONDecodeError, ValueError):
-                        continue
-                    if d.get("id") == 1 and "result" in d:
-                        init_done = True
-                        break
-                if proc.poll() is not None:
-                    break
-            if not init_done:
-                return out
-            proc.stdin.write(json.dumps(_INITIALIZED) + "\n")
-            for c in calls:
-                proc.stdin.write(json.dumps(c) + "\n")
-            proc.stdin.flush()
-            # read until every call id answers (stdin stays OPEN while waiting)
             deadline = _time.monotonic() + self.serve_timeout
             while len(out) < len(ids) and _time.monotonic() < deadline:
                 if select.select([proc.stdout], [], [], 5)[0]:
