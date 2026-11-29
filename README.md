@@ -29,6 +29,14 @@ Then in Claude Code (or Codex, or any MCP client):
 > close                                # dedup, backlinks, redaction lint
 ```
 
+## Setups
+
+Tradeforge makes **zero LLM calls** (your agent client owns the model — any provider) and bundles **no executors** (bring whatever you run, or start with nothing):
+
+- **Laptop only** — works day one: vault, gate, discipline, passive OSINT.
+- **Kali attack box — recommended** — all target-facing traffic from a dedicated box, tools co-located. See `SETUP.md`.
+- **Kali + executor add-ons** — Decepticon, Strix, HexStrike, ARTEX pointers; tradeforge wraps them. See `SETUP.md`.
+
 ## What it enforces
 
 - **Authorization gate** — 4 fields (target, scope, basis, engagement type), blocked-until-complete, archived audit trail. Findings refuse to log without it.
