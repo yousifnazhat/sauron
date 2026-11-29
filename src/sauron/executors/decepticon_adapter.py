@@ -39,10 +39,15 @@ class DecepticonAdapter:
     name = "decepticon"
 
     def __init__(self, vault: Path, decepticon_bin: str = "decepticon",
-                 serve_timeout: int = 1200):
+                 decepticon_home: str = "", serve_timeout: int = 1200):
         self.vault = vault
         self.bin = decepticon_bin
         self.serve_timeout = serve_timeout
+        # Live-verified: tool CALLS only reach the langgraph backend when the
+        # wrapper runs from the Decepticon home (initialize/tools/list respond
+        # from anywhere; dispatches from another CWD spawn the exec but the
+        # backend never receives the call).
+        self.home = Path(decepticon_home) if decepticon_home else Path.home() / ".decepticon"
 
     def available(self) -> bool:
         try:
@@ -74,9 +79,14 @@ class DecepticonAdapter:
             lines.append(json.dumps(dict(c, id=i)))
             ids.append(i)
 
+        import os
+        env = dict(os.environ)
+        if self.home.is_dir():
+            env.setdefault("DECEPTICON_HOME", str(self.home))
         proc = subprocess.Popen(
             [self.bin, "mcp", "serve"], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+            cwd=str(self.home) if self.home.is_dir() else None, env=env,
         )
         out: dict[str, dict] = {}
         try:
