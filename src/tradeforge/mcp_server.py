@@ -10,6 +10,7 @@ from pathlib import Path
 from fastmcp import FastMCP
 
 from . import deception, gate, ingest, lint, vault as V
+from . import coverage, plan as plan_mod, run as run_mod, state as state_mod
 
 mcp = FastMCP("tradeforge")
 
@@ -107,8 +108,8 @@ def log_finding(
 
 @mcp.tool
 def close_engagement() -> dict:
-    """Dedup, backlink methods, redaction-lint, archive the gate."""
-    return lint.close_engagement(_vault())
+    """Dedup, backlink, redaction-lint, archive — with cross-executor delta report."""
+    return run_mod.close_with_delta(_vault())
 
 
 @mcp.tool
@@ -116,6 +117,37 @@ def deception_check(kind: str, value: str, context_path: str = "", content: str 
                     related_findings: int = 0, severity: str = "") -> dict:
     """Pre-action honeypot check. Call before using any discovered credential or path."""
     return deception.check(_vault(), kind, value, context_path, content, related_findings, severity)
+
+
+@mcp.tool
+def engagement_plan(surface: str, stage: str = "recon", state_delta: list[str] | None = None) -> dict:
+    """Corpus-driven attack plan: items filtered by surface, stage, and live state."""
+    return plan_mod.engagement_plan(_vault(), surface, stage, state_delta)
+
+
+@mcp.tool
+def start_engagement(surface: str, stage: str = "recon") -> dict:
+    """Gate-check → generate plan → init coverage matrix. Refuses without a complete gate."""
+    return run_mod.start_engagement(_vault(), surface, stage)
+
+
+@mcp.tool
+def dispatch_round(executor_names: list[str] | None = None) -> dict:
+    """Dispatch untested items to the fleet; each result flows through deception_check and evidence enforcement."""
+    return run_mod.dispatch_round(_vault(), executor_names)
+
+
+@mcp.tool
+def coverage_status() -> dict:
+    """Is the declared surface exhausted? {complete, untested, by_executor}."""
+    return coverage.status(_vault())
+
+
+@mcp.tool
+def state_record(stage: str, discovered_assets: list[str]) -> dict:
+    """Record a stage's discovered assets — the re-enumeration state delta feeding engagement_plan."""
+    state_mod.record_stage_delta(_vault(), stage, discovered_assets)
+    return {"recorded": stage, "assets": discovered_assets, "next": "re-run engagement_plan with the new state"}
 
 
 def main(vault: Path | None = None) -> None:

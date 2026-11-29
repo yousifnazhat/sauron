@@ -37,6 +37,18 @@ Tradeforge makes **zero LLM calls** (your agent client owns the model — any pr
 - **Kali attack box — recommended** — all target-facing traffic from a dedicated box, tools co-located. See `SETUP.md`.
 - **Kali + executor add-ons** — Decepticon, Strix, HexStrike, ARTEX pointers; tradeforge wraps them. See `SETUP.md`.
 
+## The fleet loop (v0.2)
+
+```
+gate record (4 fields) → start-engagement --surface <s>
+  → engagement_plan: corpus-driven items, stage × state filtered
+  → run-dispatch: items go to the executor fleet (direct/decepticon/artexsafe)
+  → coverage gate REFUSES close while items are untested (return-to-untested)
+  → close: dedup + cross-executor delta report + redaction lint
+```
+
+The lethality delta: ARTEX and Cairn replan from state × model-baseline knowledge; tradeforge replans from state × **your compounded corpus**. Executors never receive open-ended goals — each gets one bounded, method-note-derived item.
+
 ## What it enforces
 
 - **Authorization gate** — 4 fields (target, scope, basis, engagement type), blocked-until-complete, archived audit trail. Findings refuse to log without it.

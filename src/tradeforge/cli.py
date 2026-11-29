@@ -12,6 +12,7 @@ from rich.table import Table
 from . import gate, ingest, lint, vault as V
 from . import deception as deceiver
 from . import templates
+from . import coverage, plan as plan_mod, run as run_mod, state as state_mod
 
 app = typer.Typer(help="The tradecraft vault that compounds.")
 console = Console()
@@ -163,8 +164,8 @@ def log_finding(
 
 @app.command()
 def close(vault: str = typer.Option(None, "--vault")):
-    """Dedup findings, backlink methods, redaction-lint, archive the gate."""
-    r = lint.close_engagement(_vault_opt(vault))
+    """Dedup, backlink, lint, archive — with cross-executor delta report."""
+    r = run_mod.close_with_delta(_vault_opt(vault))
     console.print(f"[green]engagement closed:[/green] target={r['target']}")
     console.print(f"  findings: {r['findings_total']} ({r['findings_merged']} merged as duplicates)")
     console.print(f"  backlinks: {', '.join(r['backlinks']) if r['backlinks'] else 'none'}")
@@ -203,6 +204,53 @@ def serve(vault: str = typer.Option(None, "--vault")):
     from . import mcp_server
 
     mcp_server.main(_vault_opt(vault) if vault else None)
+
+
+# ------------------------------------------------------------------ v0.2/v0.3 fleet
+
+@app.command("start-engagement")
+def start_engagement(
+    surface: str = typer.Option(..., "--surface", help="target surface: web|cloud|mlops|llm-agent|mobile|binary"),
+    stage: str = typer.Option("recon", "--stage"),
+    vault: str = typer.Option(None, "--vault"),
+):
+    """Gate-check, generate the corpus-driven plan, init the coverage matrix."""
+    r = run_mod.start_engagement(_vault_opt(vault), surface, stage)
+    console.print_json(json.dumps({k: v for k, v in r.items() if k != "plan"}))
+    if r.get("plan"):
+        pr = r["plan"]
+        console.print(f"[green]plan:[/green] {pr['count']} items for surface={surface}, stage={stage}")
+        for it in pr["items"][:10]:
+            console.print(f"  - {it['id']} ({it['kind']}) ← {it['method_ref']}")
+        if pr["count"] > 10:
+            console.print(f"  ... and {pr['count'] - 10} more")
+
+
+@app.command("run-dispatch")
+def run_dispatch(
+    vault: str = typer.Option(None, "--vault"),
+):
+    """Dispatch untested plan items to available executors. Return-to-untested on re-run."""
+    r = run_mod.dispatch_round(_vault_opt(vault))
+    if "ALERT" in r:
+        console.print(f"[red]{r['ALERT']}[/red]")
+    console.print(f"[green]dispatched:[/green] {r['dispatched']}  tested: {r['tested']}  findings: {r['findings']}")
+    if r["errors"]:
+        for e in r["errors"][:5]:
+            console.print(f"[yellow]warn:[/yellow] {e}")
+    console.print(f"[dim]next: {r['next']}[/dim]")
+
+
+@app.command("state-record")
+def state_record(
+    stage: str = typer.Option(..., "--stage"),
+    discovered: str = typer.Option(..., "--discovered", help="comma-separated assets found in this stage"),
+    vault: str = typer.Option(None, "--vault"),
+):
+    """Record a stage's discovered assets (the re-enumeration state delta)."""
+    assets = [a.strip() for a in discovered.split(",") if a.strip()]
+    state_mod.record_stage_delta(_vault_opt(vault), stage, assets)
+    console.print(f"[green]recorded[/green] stage={stage}, assets={assets}")
 
 
 if __name__ == "__main__":
