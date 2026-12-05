@@ -52,10 +52,6 @@ Your agent then calls sauron tools locally and Kali tools through the bridge —
   forward it: `ssh -fN -L 8787:127.0.0.1:8787 user@kali-box`, then point the
   adapter at `http://127.0.0.1:8787`. The admin password is read from
   `<vault>/.sauron/artexsafe-password` (gitignored marker dir, never in the repo).
-- **Decepticon adapter** requires services up: run `decepticon start` once on the
-  box (a CLI exit keeps services running); verify with `decepticon status` /
-  `decepticon doctor`. The adapter speaks its MCP stdio surface
-  (`decepticon mcp serve`) — one session per dispatch.
 
 ## Variation 3 — Kali + an executor (the full model)
 

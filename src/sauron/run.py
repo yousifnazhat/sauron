@@ -18,18 +18,13 @@ from .executors.direct_adapter import DirectAdapter
 
 
 def build_fleet(vault: Path) -> list:
-    """Assemble available executors. Others (decepticon/artexsafe adapters)
-    register here when installed; v0.3 ships the direct adapter, and
-    additional adapters self-register via the same list when available."""
+    """Assemble available executors. Each adapter self-registers when its
+    backend is installed; new executors implement available()/dispatch()."""
     fleet = []
     direct = DirectAdapter(vault)
     if direct.available():
         fleet.append(direct)
     # fleet adapters self-register when their backend is installed
-    from .executors.decepticon_adapter import DecepticonAdapter
-    decepticon = DecepticonAdapter(vault)
-    if decepticon.available():
-        fleet.append(decepticon)
     from .executors.artexsafe_adapter import ArtexsafeAdapter
     artex = ArtexsafeAdapter(vault, password_file=str(vault / ".sauron/artexsafe-password"))
     if artex.available():

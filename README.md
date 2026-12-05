@@ -72,7 +72,7 @@ Sauron bundles **no executors** (bring whatever you run, or start with nothing):
 
 - **Laptop only** — works day one: vault, gate, discipline, passive OSINT.
 - **Kali attack box — recommended** — all target-facing traffic from a dedicated box, tools co-located. See `SETUP.md`.
-- **Kali + executor add-ons** — the fleet adapters: Decepticon (MCP stdio) and artexsafe (HTTP API), both verified against live backends. See `SETUP.md` and `docs/integration-repro.md`.
+- **Kali + executor add-ons** — the fleet adapters, verified against live backends (see `docs/integration-repro.md`): artexsafe (HTTP API) today; more executors land per the same adapter interface. See `SETUP.md`.
 
 ## The fleet loop
 
@@ -80,7 +80,7 @@ Sauron bundles **no executors** (bring whatever you run, or start with nothing):
 gate record (4 fields) → start-engagement --surface <s>
   → engagement_plan: corpus-driven items, stage × state filtered
   → run-dispatch: round-robin across the fleet
-      (direct / decepticon / artexsafe; --cross-validate sends every
+      (direct / artexsafe / your adapters; --cross-validate sends every
        item to every executor; --limit N caps the round)
   → coverage gate REFUSES close while items are untested (return-to-untested)
   → close: dedup + cross-executor blind-spot delta + redaction lint
